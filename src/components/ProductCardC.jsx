@@ -1,8 +1,9 @@
 import React from "react";
-import { Heart, Eye, Star } from "lucide-react";
+import { Heart, Eye, Star, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
-
-function ProductCardC({ product }) {
+import { useSelector, useDispatch } from "react-redux";
+import { togglewishList } from "../wishlist/wishlist";
+function ProductCardC({ product, isWishlistPage = false }) {
   const renderStars = (rating = 5) => {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
@@ -16,13 +17,18 @@ function ProductCardC({ product }) {
     }
     return stars;
   };
+  const dispatch = useDispatch();
+  const wishListItems = useSelector(
+    (state) => state.wishlist?.wishlistItems || [],
+  );
+  const isFavorite = wishListItems.some((item) => item.id === product.id);
   return (
     <div className="group flex flex-col justify-between bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl hover:translate-y-1 transition-all duration-300 border border-gray-100 p-3 sm:p-4">
       <div className="bg-[#F5F5F5] relative aspect-square flex items-center justify-center overflow-hidden rounded-lg">
         {product.badge && (
           <span
             className={`absolute top-3 left-3 px-3 py-1 text-xs text-white rounded
-        ${product.badge === "NEW" ? "bg-green-500" : "bg-red-500"}`}
+        ${product.badge === "NEW" || product.badge === "SALE" ? "bg-green-500" : "bg-red-500"}`}
           >
             {product.badge}
           </span>
@@ -30,9 +36,17 @@ function ProductCardC({ product }) {
         <div className="absolute top-3 right-3 flex flex-col gap-2 z-10 lg:opacity-0 lg:translate-x-2 lg:group-hover:opacity-100 lg:group-hover:translate-x-0 transition-all duration-300">
           <button
             className="bg-white p-2 rounded-full text-gray-700 hover:bg-[#DB4444] hover:text-white shadow-sm transition-colors duration-200"
-            aria-label="Quick view"
+            aria-label="Add to Wishlist"
+            onClick={() => dispatch(togglewishList(product))}
           >
-            <Heart size={16} />
+            {isWishlistPage ? (
+              <Trash2 size={16} />
+            ) : (
+              <Heart
+                size={16}
+                className={`${isFavorite ? "fill-[#DB4444]" : "text-gray-700 group-hover:text-inherit"}`}
+              />
+            )}
           </button>
           <button
             className="bg-white p-2 rounded-full text-gray-700 hover:bg-[#DB4444] hover:text-white shadow-sm transition-colors duration-200"
@@ -45,7 +59,7 @@ function ProductCardC({ product }) {
         <Link
           to={`/product/${product.id}`}
           className="w-full h-full p-6 flex items-center justify-center z-0"
-          state={{product : product}}
+          state={{ product: product }}
         >
           <img
             src={product.image}
@@ -93,11 +107,6 @@ function ProductCardC({ product }) {
             Add To Cart
           </button>
         </div>
-
-        {/* <span className="text-gray-500 text-sm">
-        ({product.reviews})
-      </span> */}
-        {/* </div> */}
       </div>
     </div>
   );
